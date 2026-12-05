@@ -3,22 +3,25 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Tymon\JWTAuth\Http\Parser\AuthHeaders;
+use Tymon\JWTAuth\Http\Parser\Parser;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        $this->app->booted(function (): void {
+            /** @var Parser $parser */
+            $parser = $this->app->make('tymon.jwt.parser');
+
+            $parser->setChain([
+                new AuthHeaders,
+            ]);
+        });
     }
 }
