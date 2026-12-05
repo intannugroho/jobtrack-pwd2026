@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Application extends Model
 {
+    public const STATUSES = [
+        'wishlist',
+        'applied',
+        'interview',
+        'offer',
+        'rejected',
+    ];
+
     protected $fillable = [
         'company_id',
         'posisi',
