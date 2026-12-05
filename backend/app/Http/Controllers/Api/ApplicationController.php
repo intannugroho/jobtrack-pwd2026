@@ -41,7 +41,7 @@ class ApplicationController extends Controller
 
         $applications = $request->user('api')
             ->applications()
-            ->with('company');
+            ->with(['company', 'tags']);
 
         if (filled($filters['search'] ?? null)) {
             $search = '%'.$filters['search'].'%';
@@ -86,7 +86,7 @@ class ApplicationController extends Controller
 
         return response()->json([
             'message' => 'Application created successfully.',
-            'data' => $application->fresh()->load('company'),
+            'data' => $application->fresh()->load(['company', 'tags']),
         ], 201);
     }
 
@@ -96,7 +96,7 @@ class ApplicationController extends Controller
     ): JsonResponse {
         $application = $request->user('api')
             ->applications()
-            ->with('company')
+            ->with(['company', 'tags'])
             ->findOrFail($application);
 
         return response()->json([
@@ -120,7 +120,7 @@ class ApplicationController extends Controller
 
         return response()->json([
             'message' => 'Application updated successfully.',
-            'data' => $application->fresh()->load('company'),
+            'data' => $application->fresh()->load(['company', 'tags']),
         ]);
     }
 
@@ -162,7 +162,7 @@ class ApplicationController extends Controller
 
         return response()->json([
             'message' => 'Application status updated successfully.',
-            'data' => $application->fresh()->load('company'),
+            'data' => $application->fresh()->load(['company', 'tags']),
         ]);
     }
 }

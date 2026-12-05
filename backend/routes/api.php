@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CompanyController;
+use App\Http\Controllers\Api\InterviewController;
+use App\Http\Controllers\Api\StatisticsController;
+use App\Http\Controllers\Api\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -47,3 +51,44 @@ Route::middleware('auth:api')->group(function () {
     Route::patch('/applications/{application}/status', [ApplicationController::class, 'updateStatus'])
         ->whereNumber('application');
 });
+Route::middleware('auth:api')
+    ->prefix('applications/{application}/interviews')
+    ->group(function () {
+        Route::get('/', [InterviewController::class, 'index'])
+            ->whereNumber('application');
+
+        Route::post('/', [InterviewController::class, 'store'])
+            ->whereNumber('application');
+
+        Route::put('/{interview}', [InterviewController::class, 'update'])
+            ->whereNumber(['application', 'interview']);
+
+        Route::delete('/{interview}', [InterviewController::class, 'destroy'])
+            ->whereNumber(['application', 'interview']);
+    });
+Route::middleware('auth:api')->group(function () {
+    Route::get('/tags', [TagController::class, 'index']);
+
+    Route::post('/tags', [TagController::class, 'store']);
+
+    Route::put(
+        '/applications/{application}/tags',
+        [TagController::class, 'sync']
+    )->whereNumber('application');
+});
+Route::get('/statistics', [StatisticsController::class, 'index'])
+    ->middleware('auth:api');
+Route::middleware(['auth:api', 'role:admin'])
+    ->prefix('admin')
+    ->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index']);
+
+        Route::get('/users/{user}', [AdminUserController::class, 'show'])
+            ->whereNumber('user');
+
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])
+            ->whereNumber('user');
+
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
+            ->whereNumber('user');
+    });
