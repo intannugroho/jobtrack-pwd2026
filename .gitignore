@@ -147,3 +147,15 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Laravel dependencies
+/backend/vendor/
+
+# Local backup and revision folders
+/backend-backup/
+/backup-frontend/
+/frontend-backup/
+/JobTrack-M3-Final/
+
+# Local installation instructions
+/PETUNJUK.txt

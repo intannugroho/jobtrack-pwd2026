@@ -9,6 +9,9 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -69,6 +72,38 @@ class AuthController extends Controller
                 'role',
             ]),
         ]);
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user('api');
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+        $user->update($data);
+        return response()->json(['user' => $user->only(['id', 'nama', 'email', 'role'])]);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $user = $request->user('api');
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed', 'different:current_password'],
+        ]);
+        if (strlen($data['password']) > 72) {
+            throw ValidationException::withMessages(['password' => ['Password maksimal 72 byte.']]);
+        }
+        if (! Hash::check($data['current_password'], $user->password_hash)) {
+            throw ValidationException::withMessages(['current_password' => ['Password lama salah.']]);
+        }
+        $user->update(['password_hash' => $data['password']]);
+        Auth::guard('api')->logout();
+        return response()->json(['message' => 'Password berhasil diubah. Silakan masuk kembali.']);
     }
 
     public function logout(): JsonResponse

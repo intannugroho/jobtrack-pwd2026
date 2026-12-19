@@ -8,6 +8,9 @@ use App\Http\Requests\TagRequest;
 use App\Models\Tag;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,6 +42,26 @@ class TagController extends Controller
             'message' => 'Tag created successfully.',
             'data' => $tag,
         ], 201);
+    }
+
+    public function update(Request $request, string $tag): JsonResponse
+    {
+        $model = Tag::findOrFail($tag);
+        $data = $request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('tags', 'nama')->ignore($model->id)]]);
+        try {
+            $model->update($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['nama' => ['Nama tag sudah digunakan.']]);
+        }
+        return response()->json(['data' => $model]);
+    }
+
+    public function destroy(string $tag): Response
+    {
+        $model = Tag::findOrFail($tag);
+        abort_if($model->applications()->exists(), 409, 'Tag masih digunakan.');
+        $model->delete();
+        return response()->noContent();
     }
 
     public function sync(
