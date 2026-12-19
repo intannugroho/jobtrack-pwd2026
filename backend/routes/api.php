@@ -17,6 +17,8 @@ Route::prefix('auth')->group(function () {
 
     Route::middleware('auth:api')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
+        Route::put('/profile', [AuthController::class, 'updateProfile']);
+        Route::put('/password', [AuthController::class, 'updatePassword'])->middleware('throttle:10,1');
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });
@@ -70,6 +72,10 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/tags', [TagController::class, 'index']);
 
     Route::post('/tags', [TagController::class, 'store']);
+    Route::middleware('role:admin')->group(function () {
+        Route::put('/tags/{tag}', [TagController::class, 'update'])->whereNumber('tag');
+        Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->whereNumber('tag');
+    });
 
     Route::put(
         '/applications/{application}/tags',
