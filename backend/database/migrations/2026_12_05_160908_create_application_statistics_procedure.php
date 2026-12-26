@@ -5,12 +5,23 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    public function up(): void
+    private function supportsStoredProcedure(): bool
     {
         if (! in_array(DB::connection()->getDriverName(), [
             'mysql',
             'mariadb',
         ], true)) {
+            return false;
+        }
+
+        $version = DB::selectOne('SELECT VERSION() AS version');
+
+        return stripos($version->version, 'TiDB') === false;
+    }
+
+    public function up(): void
+    {
+        if (! $this->supportsStoredProcedure()) {
             return;
         }
 
@@ -45,10 +56,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! in_array(DB::connection()->getDriverName(), [
-            'mysql',
-            'mariadb',
-        ], true)) {
+        if (! $this->supportsStoredProcedure()) {
             return;
         }
 
