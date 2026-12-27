@@ -58,32 +58,42 @@ class StatisticsController extends Controller
 
     private function getStatistics(int $userId): array
     {
-        if (DB::connection()->getDriverName() === 'sqlite') {
-            return DB::select("
-                SELECT
-                    'status' AS bucket,
-                    status AS label,
-                    COUNT(*) AS total
-                FROM applications
-                WHERE user_id = ?
-                GROUP BY status
+        $driver = DB::connection()->getDriverName();
 
-                UNION ALL
+        if ($driver === 'sqlite') {
+            $monthExpression = "strftime('%Y-%m', tanggal_apply)";
+        } else {
+            $version = DB::selectOne('SELECT VERSION() AS version');
 
-                SELECT
-                    'month' AS bucket,
-                    strftime('%Y-%m', tanggal_apply) AS label,
-                    COUNT(*) AS total
-                FROM applications
-                WHERE user_id = ?
-                    AND tanggal_apply IS NOT NULL
-                GROUP BY strftime('%Y-%m', tanggal_apply)
-            ", [$userId, $userId]);
+            if (stripos($version->version, 'TiDB') === false) {
+                return DB::select(
+                    'CALL sp_statistik_lamaran(?)',
+                    [$userId]
+                );
+            }
+
+            $monthExpression = "DATE_FORMAT(tanggal_apply, '%Y-%m')";
         }
 
-        return DB::select(
-            'CALL sp_statistik_lamaran(?)',
-            [$userId]
-        );
+        return DB::select("
+            SELECT
+                'status' AS bucket,
+                status AS label,
+                COUNT(*) AS total
+            FROM applications
+            WHERE user_id = ?
+            GROUP BY status
+
+            UNION ALL
+
+            SELECT
+                'month' AS bucket,
+                {$monthExpression} AS label,
+                COUNT(*) AS total
+            FROM applications
+            WHERE user_id = ?
+                AND tanggal_apply IS NOT NULL
+            GROUP BY {$monthExpression}
+        ", [$userId, $userId]);
     }
 }
