@@ -163,7 +163,7 @@ The production build can be previewed locally before deployment.
 
 ## Functional Verification
 
-Testing was performed using the deployed application on December 27, 2026.
+Production testing was performed on December 27, 2026. Earlier functional testing was also conducted during Milestone 3.
 
 | Test | Result |
 |---|---|
@@ -173,24 +173,28 @@ Testing was performed using the deployed application on December 27, 2026.
 | Login | Passed |
 | Logout | Passed |
 | Session restoration | Passed |
-| Application creation | Passed |
+| Application creation | Not fully reverified in production |
 | Application retrieval | Passed |
-| Application editing | Passed |
-| Application deletion | Passed |
-| Application status update | Passed |
-| Application search | Passed |
+| Application editing | Not fully reverified in production |
+| Application deletion | Not fully reverified in production |
+| Application status update | Not fully reverified in production |
+| Application search | Not fully reverified in production |
 | Application filtering | Passed |
 | Empty state feedback | Passed |
-| Company management | Passed |
-| Tag retrieval and creation | Passed |
-| Interview schedule management | Passed |
+| Company management | Not fully reverified in production |
+| Tag page and retrieval | Passed |
+| Interview schedule management | Not fully reverified in production |
 | Statistics retrieval | Passed |
-| Profile update | Passed |
+| Profile update | Not fully reverified in production |
 | Password update | Passed |
 | Light and dark themes | Passed |
 | Production build | Passed |
 
 Successful API requests returned HTTP 200 responses during online verification. An HTTP 422 response was also observed during password testing before a successful password update.
+
+## Production Testing Evidence
+
+13 screenshots are available in the [production testing screenshots](docs/milestone-4/screenshots/) directory.
 
 ## Responsive Testing
 
@@ -214,6 +218,9 @@ Production database credentials, application keys, and authentication secrets mu
 The frontend uses a public API base URL, while sensitive backend configuration remains on the hosting platform.
 
 ## Known Limitations
+
+- Wokku is currently in public beta.
+- The hosting dashboard reported a P95 response time of 9500 ms and a 5xx error rate of 7.41% (2 of 27 requests) during the final dashboard inspection. The causes have not been investigated.
 
 - Chrome DevTools reported six issues during the final responsive testing session. Their specific causes have not been identified.
 - No JavaScript runtime errors were visible in the final Console screenshot.
