@@ -10,7 +10,7 @@ Milestone 4 focuses on cloud deployment, production environment configuration, d
 
 | Component | Platform | URL |
 |---|---|---|
-| Frontend | Vercel | https://jobtrack-pwd2026.vercel.app |
+| Frontend | Vercel | https://jobtrackid.vercel.app |
 | Backend | Wokku | https://jobtrack-backend.wokku.app |
 | REST API | Wokku | https://jobtrack-backend.wokku.app/api |
 | Database | TiDB Cloud | Private connection |
